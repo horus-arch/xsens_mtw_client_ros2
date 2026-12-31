@@ -1,0 +1,56 @@
+# The parameters of the node. Copy this file, write the numbers of your sensors in it, and check the rest.
+# Every parameter is here with its default. The node reads them in the step `configure`.
+# Keep the decimal point where there is one: 60.0, not 60. ROS does not start the node without it.
+# More about each one: parameters/xsens_mtw_parameters.yaml, or `ros2 param describe /sensors/xsens_mtw <parameter>`.
+/**:
+  ros__parameters:
+    rate: 100.0                    # samples per second [Hz]: 120 with up to 5 sensors, 100 with 9, 80 with 10, 60 with 20, 40 with 32
+
+    # --- the sensors: use only the ones that you have ---
+    sensors: [pelvis, right_upper_leg, right_lower_leg, right_foot, left_upper_leg, left_lower_leg, left_foot]
+    # id: the number printed on the sensor, with quotes: "00B4A1C2"; the program xsens_mtw_monitor lists them
+    # segment: the part of the body that it is on, a name of human_msgs/Segment; empty: the name of the sensor
+    # frame: name of its axes; empty: xsens_mtw_ and the name of the sensor
+    pelvis: {id: "", segment: "", frame: ""}
+    right_upper_leg: {id: "", segment: "", frame: ""}
+    right_lower_leg: {id: "", segment: "", frame: ""}
+    right_foot: {id: "", segment: "", frame: ""}
+    left_upper_leg: {id: "", segment: "", frame: ""}
+    left_lower_leg: {id: "", segment: "", frame: ""}
+    left_foot: {id: "", segment: "", frame: ""}
+
+    # --- the topics ---
+    publish_together: false        # false: a topic for each sensor; true: one topic with all sensors of one moment
+    publish_pressure: false        # true: also the pressure of the air at each sensor
+
+    # --- the station ---
+    station: ""                    # the number printed on it, when there are two; empty: the only one
+    radio_channel: 25              # 11 to 25; with Wi-Fi nearby 15, 20 or 25
+    only_listed: true              # false: all sensors in the room join, and the rate must be low enough for all
+    connect_timeout: 30.0          # longest wait for the sensors to join [s]
+    lost_timeout: 1.0              # a sensor is lost after so long without data [s]
+    critical: [all]                # what must work: [all], [none], or the names of some sensors
+    time_source: estimate          # time of the messages: estimate (when it was measured) or arrival
+    magnetic_unit: 0.0             # what 1 of the magnetometer is [T]; 0: not known, the magnetic field is NaN
+
+    # --- the orientation ---
+    filter: vqf                    # vqf, complementary, none; the filter of Xsens: xsens_human or xsens_vru
+    magnetometer: false            # only for vqf: heading from the magnetometer
+
+    # --- calibration ---
+    calibration_duration: 3.0      # how long ~/calibrate_imu measures, with all sensors still [s]
+    calibrate_imu_at_connect: false  # true: configure also calibrates: keep the sensors still
+
+    # --- the sync connectors of the station ---
+    # edge: which change of the voltage goes to ~/trigger: rising, falling or both
+    # event: a pulse when ~/send_trigger is called (request), with each sample (sample), once the radio is on (ready), or none
+    # pulse: its length, up to 1 [s]; is_falling: it goes down, not up
+    sync_input: {use_1: false, use_2: false, edge: rising}
+    sync_output_1: {event: none, pulse: 0.001, is_falling: false}
+    sync_output_2: {event: none, pulse: 0.001, is_falling: false}
+
+    # --- /diagnostics ---
+    diagnostics_period: 1.0        # time between two messages, 1.0 to 10.0 [s]; a loss is looked for at the same time
+    battery_interval: 60.0         # how often each sensor is asked for its battery [s]; it loses one sample each time; 0.0: never
+    low_battery: 0.15              # a warning below this part of a full battery
+    low_data: 0.8                  # a warning when less than this part of the data of a sensor arrives

@@ -1,0 +1,25 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# WITH_XDA is off, because the library of Xsens must not be copied here: xsens_mtw_client is built
+# without it, so the node never finds a station. All code of this package is built.
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src/xsens_mtw_client_ros2
+      - run: vcs import src < src/xsens_mtw_client_ros2/xsens_mtw_client_ros2.repos
+      - run: apt-get update && rosdep update && rosdep install --from-paths src --ignore-src -y
+      - run: source /opt/ros/jazzy/setup.bash && colcon build --cmake-args -DWITH_XDA=OFF
